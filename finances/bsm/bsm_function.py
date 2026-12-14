@@ -95,12 +95,5 @@ def bsm_call_imp_vol(S0, K, T, r, C0, sigma_est, it=100):
         数值方法求解得到的隐含波动率估计值
     """
     for i in range(it):
-        if not 0.0001 < sigma_est < 100:  # 发散保护
-            break
-        sigma_old = sigma_est
-        sigma_est -= ((bsm_call_value(S0, K, T, r, sigma_est) - C0) / bsm_vega(S0, K, T, r, sigma_est))
-        if abs(sigma_est - sigma_old) < 1e-8:  # 已收敛,提前结束
-            break
+        sigma_est = ((bsm_call_value(S0, K, T, r, sigma_est) - C0) / bsm_vega(S0, K, T, r, sigma_est))
     return sigma_est
-
-
