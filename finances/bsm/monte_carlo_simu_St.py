@@ -129,3 +129,37 @@ tnp3 = time() - t0                                    # NumPy全向量化版总�
 print("=== 3.Numpy全向量化 ===")                      # 打印区分方法
 print("European Option Value: %7.3f" % C0)            # 期权价格估计值
 print("Duration in Seconds: %7.3f" % tnp3)            # 耗时
+
+
+
+# =========画图1:前10条模拟路径=========
+import matplotlib.pyplot as plt
+plt.plot(S[:, :10])        # S[:, :10]:冒号给时间维(全部51个时点),:10取前10条路径;每列是一条曲线
+plt.grid(True)             # 网格便于读数
+plt.xlabel("time step")    # x轴:时间步编号 0~50(未传x数据时matplotlib自动用行号)
+plt.ylabel("index level")  # y轴:指数水平值(初始100点,随GBM漂移+波动演化)
+plt.show()
+
+# =========画图2:到期时刻指数水平的频率分布直方图=========
+# S[-1] 是 (I,) 向量:25万条路径在到期(t=50)时刻的指数水平;直方图展示其分布形状
+# 对数正态:右偏、无负值——正是GBM到期价格的理论分布形态
+plt.figure(figsize=(8, 6))       # 新建 8x6 英寸画布(注意 figure(8,6) 的 8 是画布编号,不是尺寸)
+plt.hist(S[-1], bins=50)         # bins=50:把取值范围(约40~244)切成50个等宽桶,数每桶落多少条路径
+plt.grid(True)
+plt.xlabel("index level")        # x轴:到期指数水平(不是期权价值!期权价值是 max(S_T-K,0),另算的量)
+plt.ylabel("frequency")          # y轴:落在该区间的路径条数
+plt.ylim(0, 25000)               # y轴上限25000:最高柱约2万,留出余量不裁剪(默认上限约2.2万会更贴顶)
+plt.show()
+
+
+# =========画图3:期末期权内在价值的频率分布直方图=========
+# 内在价值 = max(S_T - K, 0):看涨期权在到期日的价值下限
+# 与画图2同一条 S[-1],只是把每个指数水平换成对应期权价值后画分布
+plt.figure(figsize=(8, 6))
+plt.hist(np.maximum(S[-1]-K, 0), bins=50)
+plt.grid(True)
+plt.xlabel("option inner value")     # x轴:期权内在价值(这次标签和数据终于对上了)
+plt.ylabel("frequency")              # y轴:落在该区间的路径条数
+plt.ylim(0, 50000)
+# 注意不设 ylim:约54%的路径到期时 S_T<K,内在价值为0,零值柱高达~14.7万;
+plt.show()
